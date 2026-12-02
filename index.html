@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Timetable & School Activities — Lớp 6 dạy thêm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --indigo:#3b4cc0; --indigo-d:#2a379b; --teal:#0ea5a4; --pink:#ec4899;
+  --ink:#1e2433; --muted:#5b6478; --bg:#eef1ff; --card:#ffffff;
+  --good:#16a34a; --bad:#dc2626; --soft:#e3e8ff;
+}
+html,body{height:100%}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+#topbar{position:fixed;top:0;left:0;right:0;height:42px;background:#fff;display:flex;align-items:center;gap:14px;padding:0 16px;box-shadow:0 2px 10px rgba(30,36,51,.08);z-index:50}
+#topbar .logo{font-weight:900;color:var(--indigo);font-size:16px;white-space:nowrap}
+#topbar .ttl{font-weight:600;color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#progWrap{flex:1;height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+#progBar{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--indigo));border-radius:99px;transition:width .4s}
+#slideName{font-size:14px;font-weight:700;color:var(--indigo-d);white-space:nowrap}
+#stage{position:fixed;inset:42px 0 54px 0}
+.slide{position:absolute;inset:0;display:none;padding:14px 22px;overflow-y:auto;overflow-x:hidden;scrollbar-width:auto;scrollbar-color:var(--indigo) #dde3fb}
+.slide::-webkit-scrollbar,.col::-webkit-scrollbar,.scrollBox::-webkit-scrollbar,.shadowWrap::-webkit-scrollbar,.passageBox::-webkit-scrollbar,#modelBox::-webkit-scrollbar{width:11px}
+.slide::-webkit-scrollbar-track,.col::-webkit-scrollbar-track,.scrollBox::-webkit-scrollbar-track,.shadowWrap::-webkit-scrollbar-track,.passageBox::-webkit-scrollbar-track,#modelBox::-webkit-scrollbar-track{background:#dde3fb;border-radius:99px}
+.slide::-webkit-scrollbar-thumb,.col::-webkit-scrollbar-thumb,.scrollBox::-webkit-scrollbar-thumb,.shadowWrap::-webkit-scrollbar-thumb,.passageBox::-webkit-scrollbar-thumb,#modelBox::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:99px}
+.col,.scrollBox,.shadowWrap,.passageBox,#modelBox{scrollbar-width:auto;scrollbar-color:var(--indigo) #dde3fb}
+.slide.active{display:flex;flex-direction:column}
+h1.big{font-size:clamp(28px,3.8vw,46px);font-weight:900;line-height:1.08;color:var(--indigo-d)}
+h2.stitle{font-size:clamp(21px,2.5vw,31px);font-weight:900;color:var(--indigo-d);margin-bottom:4px}
+.instr{font-size:clamp(14.5px,1.6vw,20px);color:var(--muted);font-weight:600;margin-bottom:8px}
+.body-text{font-size:clamp(18px,2vw,27px);line-height:1.45}
+.card{background:var(--card);border-radius:20px;box-shadow:0 8px 24px rgba(30,36,51,.10);padding:20px 24px}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;border-radius:99px;padding:9px 22px;font-size:clamp(15px,1.6vw,19px);color:#fff;background:var(--indigo);box-shadow:0 6px 16px rgba(59,76,192,.35);transition:transform .12s, background .2s}
+.btn:hover{transform:translateY(-2px);background:var(--indigo-d)}
+.btn.teal{background:var(--teal)} .btn.pink{background:var(--pink)}
+.btn.ghost{background:#fff;color:var(--indigo);border:3px solid var(--indigo);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.small{padding:7px 16px;font-size:15px}
+#scrollBtn{position:fixed;right:16px;bottom:64px;width:50px;height:50px;border-radius:50%;border:none;background:var(--indigo);color:#fff;font-size:23px;cursor:pointer;box-shadow:0 8px 20px rgba(59,76,192,.45);z-index:60;display:flex;align-items:center;justify-content:center}
+#scrollBtn:hover{background:var(--indigo-d)}
+#navbar{position:fixed;left:0;right:0;bottom:0;height:54px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-shadow:0 -2px 10px rgba(30,36,51,.08);z-index:50}
+#dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:1;padding:0 10px}
+.dot{width:9px;height:9px;border-radius:50%;background:#c9d2f5;cursor:pointer}
+.dot.on{background:var(--indigo)}
+/* TITLE */
+#sTitle{padding:0}
+.titleSplit{flex:1;display:flex;min-height:0}
+.titleImg{flex:1.15;min-width:0}
+.titleImg img{width:100%;height:100%;object-fit:cover;display:block}
+.titleTxt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:34px 40px;background:linear-gradient(160deg,#ffffff,#e7ebff)}
+.titleTxt .kicker{font-size:clamp(16px,1.8vw,23px);font-weight:800;color:var(--teal);letter-spacing:2px;text-transform:uppercase}
+.titleTxt h1{font-size:clamp(40px,5.2vw,72px);font-weight:900;color:var(--indigo-d);line-height:1.05;margin:10px 0}
+.titleTxt p{font-size:clamp(18px,2vw,27px);color:var(--muted);font-weight:600;margin-bottom:26px}
+/* WARMER */
+.warmGrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;min-height:0}
+.warmCard{border-radius:20px;cursor:pointer;perspective:800px;min-height:0}
+.warmInner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.warmCard.flipped .warmInner{transform:rotateY(180deg)}
+.warmFace{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;gap:6px;overflow:hidden}
+.warmFront{background:linear-gradient(150deg,var(--indigo),#6a7bf0);color:#fff}
+.warmFront .emo{font-size:42px;line-height:1.1}
+.warmFront .txt{font-size:clamp(17px,1.8vw,24px);font-weight:800;line-height:1.25}
+.warmFront .mq{background:#ffd93d;color:#4a3200;border-radius:99px;padding:7px 16px;font-weight:900;font-size:clamp(15px,1.7vw,21px);box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.warmFront .tap{font-size:14.5px;font-weight:600;opacity:.85}
+.warmBack{background:#fff;transform:rotateY(180deg);box-shadow:0 8px 24px rgba(30,36,51,.12);border:3px solid var(--teal)}
+.warmBack .ask{font-size:clamp(18px,1.9vw,25px);font-weight:800;color:var(--indigo-d);line-height:1.3}
+.warmBack .found{margin-top:6px}
+.scoreBar{display:flex;align-items:center;gap:16px;margin-bottom:10px;flex-wrap:wrap;position:relative;z-index:2}
+.scoreBar .instr{flex:1;min-width:260px}
+.scoreChip{flex:none}
+.scoreChip{background:#fff;border-radius:99px;padding:6px 16px;font-weight:900;font-size:clamp(15px,1.6vw,20px);color:var(--indigo-d);box-shadow:0 4px 12px rgba(30,36,51,.10)}
+/* FLASHCARDS */
+#fcStage{display:flex;flex-direction:column;align-items:center;flex:none}
+#fcCard{width:min(680px,92vw);height:min(430px,52vh);perspective:1200px;cursor:pointer;flex:none}
+#fcInner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+#fcCard.flipped #fcInner{transform:rotateY(180deg)}
+.fcFace{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(30,36,51,.22)}
+.fcFront img{width:100%;height:100%;object-fit:cover;display:block}
+.fcHint{position:absolute;left:0;right:0;bottom:0;background:rgba(20,24,48,.78);color:#fff;padding:14px 20px;font-size:clamp(19px,2.2vw,28px);font-weight:700;text-align:center;line-height:1.3}
+.fcBack{background:linear-gradient(160deg,#ffffff,#eef1ff);transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 30px;gap:7px}
+.fcWord{font-size:clamp(38px,4.6vw,56px);font-weight:900;color:var(--indigo-d);line-height:1.05}
+.fcIpa{font-size:clamp(19px,2vw,26px);color:var(--muted);font-weight:600}
+.fcPill{background:var(--teal);color:#fff;font-weight:800;border-radius:99px;padding:6px 22px;font-size:clamp(18px,2vw,25px)}
+.fcDef{font-size:clamp(18px,2vw,26px);font-weight:600;line-height:1.35}
+.fcEx{font-size:clamp(17px,1.9vw,24px);color:var(--muted);font-style:italic}
+.speakBtn{border:none;cursor:pointer;background:var(--pink);color:#fff;border-radius:50%;width:58px;height:58px;font-size:26px;box-shadow:0 6px 14px rgba(236,72,153,.4)}
+#fcNav{display:flex;align-items:center;gap:16px;margin-top:16px}
+#fcCount{font-weight:900;font-size:21px;color:var(--indigo-d)}
+#fcProgWrap{width:min(680px,92vw);height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:12px}
+#fcProg{height:100%;background:var(--teal);width:0%;transition:width .3s}
+/* DIALOGUE */
+.twoCol{flex:1;display:flex;gap:18px;min-height:0}
+.col{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px}
+.langBox{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(30,36,51,.10);padding:18px 24px;margin-bottom:14px}
+.langBox h3{color:var(--teal);font-size:clamp(19px,2vw,26px);margin-bottom:8px}
+.langBox li{font-size:clamp(18px,2vw,26px);font-weight:600;line-height:1.5;list-style:none}
+.langBox li b{color:var(--indigo-d)}
+.dlgLine{font-size:clamp(18px,2vw,26px);line-height:1.5;padding:7px 4px;border-bottom:1px dashed #dfe4fb}
+.dlgLine b{color:var(--indigo-d)}
+.audioBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+audio{height:44px;max-width:100%}
+/* PAIR PRACTICE */
+.ppGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+.ppCard{border-radius:20px;cursor:pointer;overflow:hidden;box-shadow:0 8px 24px rgba(30,36,51,.12);background:#fff}
+.ppHead{background:linear-gradient(150deg,#0ea5a4,#0b7c7b);color:#fff;padding:16px 22px}
+.ppHead .sit{font-size:clamp(19px,2.1vw,27px);font-weight:900}
+.ppHead .tap{font-size:14.5px;opacity:.88;font-weight:600;margin-top:3px}
+.ppBody{display:none;padding:14px 22px;border-top:3px solid var(--indigo)}
+.ppCard.open .ppBody{display:block}
+.ppBody p{font-size:clamp(16.5px,1.85vw,23px);line-height:1.5;font-weight:600;margin-bottom:6px}
+.ppBody b{color:var(--indigo-d)}
+/* MAIN TASK */
+.taskGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}
+.taskGrid li{font-size:clamp(18px,2vw,26px);font-weight:700;list-style:none;padding:9px 14px;background:#f2f4ff;border-radius:12px}
+.frameBox{background:#fff8e6;border:3px dashed #e8b93e;border-radius:16px;padding:16px 22px;font-size:clamp(18px,2vw,26px);line-height:1.55;font-weight:600}
+/* QUIZ generic */
+.quizQ{font-size:clamp(21px,2.4vw,31px);font-weight:800;line-height:1.35;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:3px solid #d5dbf7;background:#fff;border-radius:16px;padding:14px 18px;font-size:clamp(18px,2vw,25px);font-weight:700;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink);transition:border-color .15s, background .15s}
+.opt:hover{border-color:var(--indigo)}
+.opt.sel{border-color:var(--indigo);background:var(--soft)}
+.opt.right{border-color:var(--good);background:#e7f8ee}
+.opt.wrong{border-color:var(--bad);background:#fdecec}
+.explain{display:none;margin-top:12px;background:#eefbf3;border-left:6px solid var(--good);border-radius:10px;padding:10px 16px;font-size:clamp(16px,1.8vw,22px);font-weight:600;line-height:1.4}
+.explain.show{display:block}
+.quizFoot{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.qProg{font-weight:900;color:var(--indigo-d);font-size:19px}
+.qScore{font-weight:900;color:var(--teal);font-size:19px}
+/* GAME — LUCKY ICONS */
+.luckBar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.pChip{border:3px solid #d5dbf7;background:#fff;border-radius:99px;padding:7px 18px;font-weight:900;font-size:clamp(15px,1.7vw,21px);color:var(--ink)}
+.pChip.on{border-color:var(--indigo);background:var(--soft);box-shadow:0 4px 12px rgba(59,76,192,.25)}
+.luckWrap{display:flex;gap:14px;flex:1;min-height:0;align-items:stretch}
+.iconBoard{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:0 0 33%;align-content:start}
+.iconCell{border:none;border-radius:14px;background:linear-gradient(150deg,var(--indigo),#6a7bf0);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(59,76,192,.28);aspect-ratio:1;font-size:clamp(21px,2.5vw,33px);line-height:1;padding:2px}
+.iconCell:disabled{cursor:default;box-shadow:none}
+.iconCell.ok{background:var(--good)}
+.iconCell.no{background:#c3c9e6}
+.iconCell.lucky{background:#e8b93e}
+.iconCell.unlucky{background:#475069}
+.iconCell.steal{background:#8b5cf6}
+.luckPanel{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:300px}
+.luckMsg{font-size:clamp(19px,2.1vw,27px);font-weight:800;line-height:1.35}
+.bigIcon{font-size:clamp(70px,9vw,120px);text-align:center;line-height:1.15;margin:8px 0}
+.wordChip{display:inline-block;background:var(--soft);color:var(--indigo-d);border:2px solid #d5dbf7;border-radius:99px;padding:5px 16px;font-weight:900;font-size:clamp(16px,1.8vw,22px);margin-bottom:8px}
+.luckPanel .opts{margin-top:10px}
+.luckPanel .quizQ{margin-bottom:4px}
+@media (max-width:760px){ .luckWrap{flex-direction:column} .iconBoard{flex:none;width:100%;grid-template-columns:repeat(5,1fr)} }
+/* HW LISTENING — ALL QUESTIONS AT ONCE */
+.liItem{margin-bottom:16px}
+.liItem .quizQ{margin-bottom:7px}
+.optsRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.optsRow .opt{padding:9px 10px;font-size:clamp(14px,1.5vw,19px);border-radius:12px;border-width:2px}
+@media (max-width:760px){ .optsRow{grid-template-columns:1fr 1fr} }
+/* WRAP */
+.canList{display:flex;flex-direction:column;gap:12px}
+.canItem{background:#fff;border-radius:16px;padding:15px 20px;font-size:clamp(19px,2.1vw,27px);font-weight:700;cursor:pointer;box-shadow:0 5px 14px rgba(30,36,51,.08);display:flex;gap:12px;align-items:center}
+.canItem .box{width:30px;height:30px;border:3px solid var(--indigo);border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--good);font-size:21px}
+.canItem.done .box{background:#e7f8ee}
+.mistake{background:#fff;border-radius:16px;padding:14px 20px;font-size:clamp(17px,1.9vw,24px);line-height:1.5;box-shadow:0 5px 14px rgba(30,36,51,.08)}
+.mistake .x{color:var(--bad);font-weight:800}.mistake .v{color:var(--good);font-weight:800}
+/* SHADOWING */
+.shadowWrap{flex:1;overflow-y:auto;min-height:0;padding-right:4px}
+.shadowGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shadowItem{background:#fff;border-radius:16px;padding:13px 18px;box-shadow:0 5px 14px rgba(30,36,51,.08);display:flex;flex-direction:column;gap:8px}
+.shadowItem .w{font-size:clamp(19px,2.1vw,26px);font-weight:800;color:var(--indigo-d)}
+.shadowItem .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.micBtn{border:none;cursor:pointer;border-radius:99px;padding:9px 18px;font-weight:800;font-size:16px;font-family:inherit;background:var(--pink);color:#fff}
+.micBtn:disabled{opacity:.5}
+.listenBtn{border:none;cursor:pointer;border-radius:99px;padding:9px 18px;font-weight:800;font-size:16px;font-family:inherit;background:var(--teal);color:#fff}
+.srResult{font-size:15.5px;font-weight:700;color:var(--muted)}
+.srResult.pass{color:var(--good)}
+.shadowItem.got{outline:3px solid var(--good)}
+/* WRITING */
+.wrItem{background:#fff;border-radius:16px;padding:14px 20px;box-shadow:0 5px 14px rgba(30,36,51,.08);margin-bottom:12px}
+.wrItem .cue{font-size:clamp(18px,2vw,25px);font-weight:700;margin-bottom:8px}
+.wrItem input{width:100%;font-family:inherit;font-size:clamp(18px,2vw,24px);padding:10px 14px;border:3px solid #d5dbf7;border-radius:12px}
+.wrItem .model{display:none;margin-top:8px;font-size:17px;font-weight:600;color:var(--good)}
+.wrItem .model.show{display:block}
+/* REPORT */
+.reportCard{background:#fff;border-radius:24px;box-shadow:0 14px 34px rgba(30,36,51,.16);padding:26px 32px;max-width:760px;width:100%;margin:0 auto}
+.reportCard h3{font-size:clamp(24px,2.8vw,36px);color:var(--indigo-d);font-weight:900;text-align:center;margin-bottom:6px}
+.reportCard .who{text-align:center;font-size:clamp(18px,2vw,25px);font-weight:700;margin-bottom:14px}
+.scoreRow{display:flex;justify-content:space-between;font-size:clamp(18px,2vw,25px);font-weight:700;padding:9px 4px;border-bottom:1px dashed #dfe4fb}
+.scoreRow.total{border-bottom:none;font-size:clamp(23px,2.6vw,32px);color:var(--indigo-d);font-weight:900}
+#stuName{font-family:inherit;font-size:19px;padding:9px 14px;border:3px solid #d5dbf7;border-radius:12px;width:min(420px,90%)}
+footer{margin-top:auto;padding-top:8px;text-align:center;font-size:12.5px;color:var(--muted);font-weight:600}
+.passageBox{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(30,36,51,.10);padding:20px 26px;font-size:clamp(18px,2vw,26px);line-height:1.55;font-weight:500;overflow-y:auto}
+@media (max-width:760px){
+  .titleSplit{flex-direction:column}.titleImg{flex:none;height:38%}
+  .warmGrid{grid-template-columns:1fr 1fr}
+  .twoCol{flex-direction:column}.ppGrid{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}.shadowGrid{grid-template-columns:1fr}
+  .taskGrid{grid-template-columns:1fr}
+  #fcCard{height:46vh}
+  #topbar .ttl{display:none}
+}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="logo">🌟 Grade 6</div>
+  <div class="ttl">Lesson 1 · My New School</div>
+  <div id="progWrap"><div id="progBar"></div></div>
+  <div id="slideName"></div>
+</div>
+
+<div id="stage">
+
+<!-- 0 TITLE -->
+<section class="slide" id="sTitle">
+  <div class="titleSplit">
+    <div class="titleImg"><img src="img/title.jpg" alt="Students at a new school"></div>
+    <div class="titleTxt">
+      <div class="kicker">Unit 1 · Lesson 2</div>
+      <h1>My Timetable & School Activities</h1>
+      <p>Today we talk about your school day — your lessons, your timetable and what you do after school!</p>
+      <div><button class="btn teal" onclick="goSlide(1)">▶ Start</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 1 WARMER -->
+<section class="slide">
+  <h2 class="stitle">🔥 Warmer — Find Someone Who…</h2>
+  <div class="scoreBar">
+    <span class="instr" style="margin:0">Tap a card, then walk around and ASK your classmates. Find a friend? Tap <b>“Found!”</b> for +10 points.</span>
+    <span class="scoreChip">⭐ Class score: <span id="warmScore">0</span></span>
+  </div>
+  <div class="warmGrid" id="warmGrid"></div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 2 FLASHCARDS -->
+<section class="slide">
+  <h2 class="stitle">🃏 Vocabulary — Guess the Word!</h2>
+  <p class="instr">Look at the picture and the clue. Say the word out loud, then tap the card to check.</p>
+  <div id="fcStage">
+    <div id="fcCard" onclick="fcFlip()">
+      <div id="fcInner">
+        <div class="fcFace fcFront"><img id="fcImg" src="" alt=""><div class="fcHint" id="fcHint"></div></div>
+        <div class="fcFace fcBack">
+          <div class="fcWord" id="fcWord"></div>
+          <div class="fcIpa" id="fcIpa"></div>
+          <div class="fcPill" id="fcVn"></div>
+          <div class="fcDef" id="fcDef"></div>
+          <div class="fcEx" id="fcEx"></div>
+          <button class="speakBtn" id="fcSpeakBtn" title="Listen">🔊</button>
+        </div>
+      </div>
+    </div>
+    <div id="fcProgWrap"><div id="fcProg"></div></div>
+    <div id="fcNav">
+      <button class="btn ghost" onclick="fcMove(-1)">⬅ Previous</button>
+      <span id="fcCount"></span>
+      <button class="btn ghost" onclick="fcFlip()">🔄 Flip</button>
+      <button class="btn" onclick="fcMove(1)">Next ➡</button>
+    </div>
+  </div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 3 USEFUL LANGUAGE + MODEL -->
+<section class="slide">
+  <h2 class="stitle">💬 Useful Language &amp; Model Dialogue</h2>
+  <div class="twoCol">
+    <div class="col">
+      <div class="langBox">
+        <h3>Asking about your school day</h3>
+        <ul>
+          <li>❓ <b>When do you have English?</b> → I have English <b>on Monday</b>.</li>
+          <li>❓ <b>What time does school start?</b> → School starts <b>at 7 o'clock</b>.</li>
+          <li>❓ <b>How often do you go to the library?</b> → I <b>usually</b> go to the library on Friday.</li>
+          <li>❓ <b>What do you do at break time?</b> → I play with my friends in the school yard.</li>
+          <li>❓ <b>Where do you have lunch?</b> → I have lunch <b>at the canteen</b>.</li>
+        </ul>
+      </div>
+      <div class="langBox" style="margin:0">
+        <h3>Remember!</h3>
+        <ul>
+          <li>⭐ <b>always / usually / sometimes / never</b> come <b>before</b> the verb: I <b>always</b> do my homework. ✔️</li>
+          <li>⭐ <b>on</b> + day (on Monday) · <b>at</b> + time (at 7.30) · <b>in</b> + the morning / the afternoon / the evening</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="flex:1;display:flex;flex-direction:column">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button class="btn pink" id="modelBtn" onclick="toggleModel()">👀 Show Model</button>
+          <span class="body-text" style="font-weight:700">Linh 👧 and Minh 👦 compare their timetables.</span>
+        </div>
+        <div class="audioBar">
+          <button class="btn teal small" onclick="playNamed('dlgAudio')">▶ Play</button>
+          <button class="btn ghost small" onclick="stopNamed('dlgAudio')">⏹ Stop</button>
+          <audio id="dlgAudio" src="audio/dialogue.mp3" preload="metadata"></audio>
+        </div>
+        <div id="modelBox" style="display:none;overflow-y:auto;min-height:0">
+          <div class="dlgLine">👧 <b>Linh:</b> Hi Minh! What do you have on Monday morning?</div>
+          <div class="dlgLine">👦 <b>Minh:</b> I have maths and English. Maths is at 7.30 and English is at 8.15.</div>
+          <div class="dlgLine">👧 <b>Linh:</b> I have English on Monday too! When do you have music?</div>
+          <div class="dlgLine">👦 <b>Minh:</b> I have music on Thursday afternoon. I love music lessons!</div>
+          <div class="dlgLine">👧 <b>Linh:</b> My favourite day is Wednesday. I have art and PE. What do you do after school?</div>
+          <div class="dlgLine">👦 <b>Minh:</b> I usually play football in the school yard. I never go home late.</div>
+          <div class="dlgLine">👧 <b>Linh:</b> I sometimes go to the library after school. I love reading books.</div>
+          <div class="dlgLine">👦 <b>Minh:</b> How often do you do your homework, Linh?</div>
+          <div class="dlgLine">👧 <b>Linh:</b> I always do my homework in the evening, at 7.30.</div>
+          <div class="dlgLine">👦 <b>Minh:</b> Me too. What time do you go to bed?</div>
+          <div class="dlgLine">👧 <b>Linh:</b> I go to bed at 10 o'clock. See you tomorrow, Minh!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 4 PAIR PRACTICE -->
+<section class="slide">
+  <h2 class="stitle">👥 Pair Practice — Role Play</h2>
+  <p class="instr">Work in pairs. Tap a card to see your mission. Student A asks — Student B answers with TRUE information about YOU!</p>
+  <div class="ppGrid" id="ppGrid"></div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 5 MAIN TASK -->
+<section class="slide">
+  <h2 class="stitle">🎤 Main Task — My School Day Interview</h2>
+  <div class="twoCol">
+    <div class="col">
+      <div class="langBox" style="flex:1">
+        <h3>Step 1 — Interview your partner. Ask these questions:</h3>
+        <ul class="taskGrid" style="display:grid">
+          <li>1️⃣ What time do you get up?</li>
+          <li>2️⃣ When do you have English?</li>
+          <li>3️⃣ What is your favourite day? Why?</li>
+          <li>4️⃣ What do you do at break time?</li>
+          <li>5️⃣ How often do you do your homework?</li>
+          <li>6️⃣ What do you do after school?</li>
+        </ul>
+        <h3 style="margin-top:12px">Step 2 — Note the answers in your notebook ✍️</h3>
+      </div>
+    </div>
+    <div class="col">
+      <div class="langBox" style="flex:1">
+        <h3>Step 3 — Tell the class about your partner:</h3>
+        <div class="frameBox">
+          My friend is <b>……</b>.<br>He / She gets up at <b>……</b>.<br>He / She has English on <b>……</b>.<br>His / Her favourite day is <b>……</b>.<br>He / She <b>……</b> (always / usually / sometimes) does homework in the evening.<br>After school, he / she <b>……</b>.
+        </div>
+        <p class="body-text" style="margin-top:12px;font-weight:600">⭐ Useful words: <b>play football · play badminton · read books · go to the library · listen to music · do homework · watch TV · ride a bike · play games with friends</b></p>
+      </div>
+    </div>
+  </div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+<!-- 6 GAME -->
+<section class="slide">
+  <h2 class="stitle">🍀 Lucky Icons — My Timetable</h2>
+  <div class="luckBar" id="luckBar"></div>
+  <div class="luckWrap">
+    <div class="iconBoard" id="luckBoard"></div>
+    <div class="card luckPanel" id="luckPanel"></div>
+  </div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 7 WRAP-UP -->
+<section class="slide">
+  <h2 class="stitle">🌈 Wrap-Up — Today I Can…</h2>
+  <p class="instr">Tap each sentence when you can do it. Be honest — this is YOUR English!</p>
+  <div class="twoCol">
+    <div class="col"><div class="canList" id="canList">
+      <div class="canItem" onclick="tickCan(this)"><span class="box"></span>I can ask and answer about my timetable.</div>
+      <div class="canItem" onclick="tickCan(this)"><span class="box"></span>I can use on, at and in with days and times.</div>
+      <div class="canItem" onclick="tickCan(this)"><span class="box"></span>I can use always, usually, sometimes and never.</div>
+      <div class="canItem" onclick="tickCan(this)"><span class="box"></span>I can talk about my school day for one minute.</div>
+    </div></div>
+    <div class="col">
+      <div class="mistake">
+        <b>⚠️ Watch out!</b><br>
+        <span class="x">✗ I go always to school by bike.</span> → <span class="v">✓ I always go to school by bike.</span><br>
+        <span class="x">✗ I have English at Monday.</span> → <span class="v">✓ I have English on Monday.</span><br>
+        <span class="x">✗ He play football after school.</span> → <span class="v">✓ He plays football after school.</span>
+      </div>
+    </div>
+  </div>
+  <div class="langBox" style="margin-top:14px"><h3>🎤 Unit Speaking Check — your teacher will ask you:</h3><ul><li>1. What is your name? Which class are you in?</li><li>2. What is your favourite subject? Why do you like it?</li><li>3. When do you have English? What time does it start?</li><li>4. What do you do at break time?</li><li>5. How do you go to school? What time do you leave home?</li></ul></div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 8 HW VOCAB & GRAMMAR -->
+<section class="slide">
+  <h2 class="stitle">📚 Homework 1 — Vocabulary &amp; Grammar (20 points)</h2>
+  <p class="instr">Choose the best answer, then tap <b>Check</b>. Đọc kĩ câu hỏi, chọn đáp án rồi bấm Check nhé!</p>
+  <div class="card" style="flex:1;display:flex;flex-direction:column">
+    <div class="quizQ" id="vgQ"></div>
+    <div class="opts" id="vgOpts"></div>
+    <div class="explain" id="vgExp"></div>
+    <div class="quizFoot">
+      <button class="btn teal" id="vgCheck" onclick="quizCheck('vg')">✔ Check</button>
+      <button class="btn" id="vgNext" onclick="quizNext('vg')" disabled>Next ➡</button>
+      <span class="qProg" id="vgProg"></span><span class="qScore" id="vgScore"></span>
+    </div>
+  </div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 9 HW READING -->
+<section class="slide">
+  <h2 class="stitle">📖 Homework 2 — Reading (5 points)</h2>
+  <p class="instr">Read about Mai's school day, then answer the questions.</p>
+  <div class="twoCol">
+    <div class="col"><div class="passageBox">
+      <b style="color:var(--indigo-d)">Mai's School Day</b><br>
+      Mai is a student in class 6A2. She gets up at 6 o'clock every morning. School starts at 7 o'clock, and Mai always goes to school by bike.<br><br>On Monday, Mai has maths, English and music. Her favourite subject is English because her teacher is funny. At break time, Mai often plays badminton with her friends in the school yard. She has lunch at the canteen with her friends.<br><br>After school, Mai goes to the library on Tuesday and Thursday. She reads books and does her homework there. In the evening, she sometimes watches TV with her family. She never goes to bed late. Mai loves her school days.
+    </div></div>
+    <div class="col"><div class="card" style="flex:1;display:flex;flex-direction:column">
+      <div class="quizQ" id="rdQ"></div>
+      <div class="opts" id="rdOpts"></div>
+      <div class="explain" id="rdExp"></div>
+      <div class="quizFoot">
+        <button class="btn teal" id="rdCheck" onclick="quizCheck('rd')">✔ Check</button>
+        <button class="btn" id="rdNext" onclick="quizNext('rd')" disabled>Next ➡</button>
+        <span class="qProg" id="rdProg"></span><span class="qScore" id="rdScore"></span>
+      </div>
+    </div></div>
+  </div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 10 HW LISTENING -->
+<section class="slide">
+  <h2 class="stitle">🎧 Homework 3 — Listening (5 points)</h2>
+  <p class="instr">Listen to Linh and Tuan talking about after-school activities. You can listen two or three times!</p>
+  <div class="card" style="flex:1;display:flex;flex-direction:column">
+    <div class="audioBar">
+      <button class="btn teal small" onclick="playNamed('liAudio')">▶ Play</button>
+      <button class="btn ghost small" onclick="stopNamed('liAudio')">⏹ Stop</button>
+      <audio id="liAudio" src="audio/listening-hw.mp3" preload="metadata"></audio>
+    </div>
+    <div id="liAll"></div>
+    <div class="quizFoot">
+      <button class="btn teal" id="liCheckAll" onclick="liCheckAll()">✔ Check all</button>
+      <span class="qScore" id="liScoreAll"></span>
+    </div>
+  </div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 11 HW SPEAKING / SHADOWING -->
+<section class="slide">
+  <h2 class="stitle">🎤 Homework 4 — Speaking: Shadowing (15 points)</h2>
+  <p class="instr">Listen, then tap 🎤 and say the word or sentence. Score 80% or more to get the point! (Mở trang bằng Chrome để dùng micro nhé.)</p>
+  <div class="scoreBar">
+    <span class="scoreChip">🎤 Shadowing score: <span id="shadowScore">0</span> / 15</span>
+    <span class="instr" style="margin:0" id="srNote"></span>
+  </div>
+  <div class="shadowWrap">
+    <h3 style="color:var(--indigo-d);margin:4px 0 10px;font-size:23px">Part A — 10 words</h3>
+    <div class="shadowGrid" id="shadowWords"></div>
+    <h3 style="color:var(--indigo-d);margin:18px 0 10px;font-size:23px">Part B — 5 sentences (listen to the model first!)</h3>
+    <div class="shadowGrid" id="shadowSents" style="grid-template-columns:1fr"></div>
+    <div class="card" style="margin-top:18px">
+      <h3 style="color:var(--teal);font-size:23px;margin-bottom:6px">Your 1-minute talk: “My School Day”</h3>
+      <p class="body-text" style="font-weight:600">Record yourself! Say 5–6 sentences. Use this frame:<br>
+      <i>“Hello! I get up at … . School starts at … . I have … on Monday. My favourite subject is … . At break time, I … . After school, I … . I … do my homework in the evening.”</i></p>
+      <div class="audioBar">
+        <button class="btn pink small" id="recBtn" onclick="toggleRec()">⏺ Record</button>
+        <span class="body-text" id="recTime" style="font-weight:800">0:00</span>
+        <audio id="recPlay" controls style="display:none"></audio>
+      </div>
+      <div class="audioBar">
+        <button class="btn teal small" id="talkSrBtn" onclick="toggleTalkSR()">🎤 Speak &amp; check my words</button>
+        <span class="body-text" id="talkSrInfo" style="font-weight:800">Words: 0</span>
+      </div>
+      <p class="srResult" id="talkSrOut" style="text-align:left">Or tap 🎤 and speak — the computer writes what it hears, so you can check your sentences yourself!</p>
+      <p class="srResult">Tip: listen to your recording. Happy? Practise again and try to speak for one minute!</p>
+    </div>
+  </div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 12 HW WRITING -->
+<section class="slide">
+  <h2 class="stitle">✍️ Homework 5 — Writing (5 points)</h2>
+  <p class="instr">Build a sentence from the words. Write the full sentence, then tap Check. (Nhớ viết hoa đầu câu và có dấu chấm nhé!)</p>
+  <div class="shadowWrap" id="wrList"></div>
+  <div class="quizFoot"><span class="qScore" id="wrScore">Score: 0 / 5</span></div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+<!-- 13 REPORT CARD -->
+<section class="slide">
+  <h2 class="stitle">🏅 Report Card</h2>
+  <p class="instr" style="text-align:center">Thẻ báo cáo — chỉ tính điểm Homework. Em chụp màn hình thẻ này và gửi cho giáo viên của mình nhé!</p>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:0;overflow-y:auto">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">
+      <input id="stuName" type="text" placeholder="Họ và tên học sinh…">
+      <button class="btn teal" onclick="buildReport()">Xem thẻ báo cáo</button>
+    </div>
+    <div class="reportCard" id="reportCard" style="display:none">
+      <h3>🌟 HOMEWORK REPORT 🌟</h3>
+      <div class="who" id="rpName"></div>
+      <div class="scoreRow"><span>📚 Vocabulary &amp; Grammar</span><span id="rpVg"></span></div>
+      <div class="scoreRow"><span>📖 Reading</span><span id="rpRd"></span></div>
+      <div class="scoreRow"><span>🎧 Listening</span><span id="rpLi"></span></div>
+      <div class="scoreRow"><span>🎤 Speaking (Shadowing)</span><span id="rpSp"></span></div>
+      <div class="scoreRow"><span>✍️ Writing</span><span id="rpWr"></span></div>
+      <div class="scoreRow total"><span>TOTAL</span><span id="rpTotal"></span></div>
+      <p style="text-align:center;margin-top:12px;font-weight:700;color:var(--muted)" id="rpMsg"></p>
+    </div>
+  </div>
+  <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+</section>
+
+</div><!-- /stage -->
+
+<button id="scrollBtn" title="Cuộn xuống / lên đầu trang">⬇</button>
+<div id="navbar">
+  <button class="btn ghost" id="backBtn" onclick="navMove(-1)">⬅ Back</button>
+  <div id="dots"></div>
+  <button class="btn" id="nextBtn" onclick="navMove(1)">Next ➡</button>
+</div>
+
+<script>
+/* ============ NAVIGATION ============ */
+var slideNames = ["Title","Warmer","Vocabulary","Useful Language","Pair Practice","Main Task","Lucky Icons","Wrap-Up","HW · Vocab & Grammar","HW · Reading","HW · Listening","HW · Speaking","HW · Writing","Report Card"];
+var slides = document.querySelectorAll('.slide');
+var cur = 0;
+var dotsBox = document.getElementById('dots');
+slideNames.forEach(function(n,i){
+  var d = document.createElement('span'); d.className='dot'; d.title=n;
+  d.onclick = (function(idx){ return function(){ goSlide(idx); }; })(i);
+  dotsBox.appendChild(d);
+});
+function goSlide(i){
+  if(i<0) i=0; if(i>slides.length-1) i=slides.length-1;
+  slides[cur].classList.remove('active'); cur=i; slides[cur].classList.add('active');
+  document.getElementById('progBar').style.width = ((cur+1)/slides.length*100)+'%';
+  document.getElementById('slideName').textContent = slideNames[cur];
+  var dots = dotsBox.children; for(var k=0;k<dots.length;k++) dots[k].classList.toggle('on', k===cur);
+  document.getElementById('backBtn').disabled = (cur===0);
+  document.getElementById('nextBtn').disabled = (cur===slides.length-1);
+  stopAllAudio();
+  slides[cur].scrollTop = 0;
+  setTimeout(updScrollBtn, 60);
+}
+function navMove(d){ goSlide(cur+d); }
+/* ============ SCROLL BUTTON ============ */
+var scrollBtn = document.getElementById('scrollBtn');
+function updScrollBtn(){
+  var s = slides[cur]; if(!s) return;
+  scrollBtn.style.display = 'flex';
+  scrollBtn.textContent = (s.scrollTop + s.clientHeight >= s.scrollHeight - 10) ? '⬆' : '⬇';
+}
+scrollBtn.addEventListener('click', function(){
+  var s = slides[cur];
+  if(s.scrollTop + s.clientHeight >= s.scrollHeight - 10){ s.scrollTo({top:0, behavior:'smooth'}); }
+  else { s.scrollBy({top: Math.round(s.clientHeight*0.8), behavior:'smooth'}); }
+  setTimeout(updScrollBtn, 480);
+});
+slides.forEach(function(s){ s.addEventListener('scroll', updScrollBtn); });
+window.addEventListener('resize', updScrollBtn);
+setTimeout(updScrollBtn, 300);
+function stopAllAudio(){
+  document.querySelectorAll('audio').forEach(function(a){ try{ a.pause(); a.currentTime=0; }catch(e){} });
+}
+function playNamed(id){ var a=document.getElementById(id); stopAllAudio(); a.play(); }
+function stopNamed(id){ var a=document.getElementById(id); a.pause(); a.currentTime=0; }
+
+/* ============ WARMER ============ */
+var warmData = [
+  {emo:"⏰", txt:"Find someone who gets up before 6.30.", ask:"Ask: “What time do you get up?”"},
+  {emo:"📚", txt:"Find someone who has English on Monday.", ask:"Ask: “When do you have English?”"},
+  {emo:"⚽", txt:"Find someone who plays football after school.", ask:"Ask: “What do you do after school?”"},
+  {emo:"🎵", txt:"Find someone who loves music lessons.", ask:"Ask: “Do you love music lessons?”"},
+  {emo:"🍞", txt:"Find someone who eats at the canteen every day.", ask:"Ask: “How often do you eat at the canteen?”"},
+  {emo:"✏️", txt:"Find someone who always does homework in the evening.", ask:"Ask: “When do you do your homework?”"}
+];
+var warmScore = 0;
+var warmGrid = document.getElementById('warmGrid');
+warmData.forEach(function(w,i){
+  var card = document.createElement('div'); card.className='warmCard';
+  card.innerHTML = '<div class="warmInner">'+
+    '<div class="warmFace warmFront"><div class="emo">'+w.emo+'</div><div class="txt">'+w.txt+'</div><div class="mq">🗣 '+w.ask+'</div><div class="tap">Tap to flip 👆</div></div>'+
+    '<div class="warmFace warmBack"><div class="ask">'+w.ask+'</div><div class="found"><button class="btn teal small" data-warm="'+i+'">✔ Found! +10</button></div></div></div>';
+  card.addEventListener('click', function(ev){
+    if(ev.target && ev.target.hasAttribute('data-warm')) return;
+    card.classList.toggle('flipped');
+  });
+  warmGrid.appendChild(card);
+});
+warmGrid.addEventListener('click', function(ev){
+  var b = ev.target.closest ? ev.target.closest('[data-warm]') : null;
+  if(!b) return;
+  if(b.disabled) return;
+  b.disabled = true; b.textContent = '⭐ Found!';
+  warmScore += 10; document.getElementById('warmScore').textContent = warmScore;
+});
+
+/* ============ FLASHCARDS ============ */
+var FC = [
+ {w:"timetable", ipa:"/ˈtaɪmˌteɪbl/", vn:"thời khóa biểu", def:"a plan that shows the times of your lessons", ex:"“I have maths at 8 o'clock on my timetable.”", img:"img/timetable.jpg", hint:"What paper shows your lessons and their times?"},
+ {w:"lesson", ipa:"/ˈlesn/", vn:"tiết học, bài học", def:"a time when you learn something at school", ex:"“Our English lesson is 45 minutes long.”", img:"img/lesson.jpg", hint:"What do you have five of every morning at school?"},
+ {w:"homework", ipa:"/ˈhəʊmwɜːk/", vn:"bài tập về nhà", def:"school work that you do at home", ex:"“I do my homework after dinner.”", img:"img/homework.jpg", hint:"What work does your teacher ask you to do at home?"},
+ {w:"library", ipa:"/ˈlaɪbrəri/", vn:"thư viện", def:"a room with many books where you can read and borrow books", ex:"“We read storybooks in the library.”", img:"img/library.jpg", hint:"Where can you borrow books at school?"},
+ {w:"canteen", ipa:"/kænˈtiːn/", vn:"căng tin", def:"a place at school where you can buy food and drinks", ex:"“I buy bread at the canteen at break time.”", img:"img/canteen.jpg", hint:"Where do you buy a snack at break time?"},
+ {w:"computer room", ipa:"/kəmˈpjuːtə ruːm/", vn:"phòng máy tính", def:"a room with many computers for students", ex:"“We learn IT in the computer room.”", img:"img/computerroom.jpg", hint:"Which room do you go to for IT lessons?"},
+ {w:"music room", ipa:"/ˈmjuːzɪk ruːm/", vn:"phòng âm nhạc", def:"a room where students sing and play instruments", ex:"“Our class sings in the music room.”", img:"img/musicroom.jpg", hint:"Where do you sing and play the piano at school?"},
+ {w:"art room", ipa:"/ɑːt ruːm/", vn:"phòng mỹ thuật", def:"a room where students draw and paint pictures", ex:"“We paint pictures in the art room.”", img:"img/artroom.jpg", hint:"Where do you draw and paint at school?"},
+ {w:"gym", ipa:"/dʒɪm/", vn:"phòng tập, nhà thi đấu", def:"a big room where students do sports and exercise", ex:"“We play badminton in the gym when it rains.”", img:"img/gym.jpg", hint:"Where do you play sports when it rains?"},
+ {w:"school yard", ipa:"/skuːl jɑːd/", vn:"sân trường", def:"the open area outside the school building", ex:"“Students play football in the school yard.”", img:"img/schoolyard.jpg", hint:"Where do students play outside the classrooms?"},
+ {w:"uniform", ipa:"/ˈjuːnɪfɔːm/", vn:"đồng phục", def:"the special clothes that students wear at school", ex:"“Our uniform is a white shirt and blue trousers.”", img:"img/uniform.jpg", hint:"What special clothes do all students wear?"},
+ {w:"break time", ipa:"/breɪk taɪm/", vn:"giờ ra chơi", def:"a short rest time between lessons", ex:"“We chat and play at break time.”", img:"img/breaktime.jpg", hint:"What do we call the short rest between lessons?"}
+];
+var fcIdx = 0;
+function fcRender(){
+  var c = FC[fcIdx];
+  document.getElementById('fcImg').src = c.img;
+  document.getElementById('fcHint').textContent = "🤔 " + c.hint;
+  document.getElementById('fcWord').textContent = c.w;
+  document.getElementById('fcIpa').textContent = c.ipa;
+  document.getElementById('fcVn').textContent = c.vn;
+  document.getElementById('fcDef').textContent = c.def;
+  document.getElementById('fcEx').textContent = c.ex;
+  document.getElementById('fcCount').textContent = "Card " + (fcIdx+1) + " / " + FC.length;
+  document.getElementById('fcProg').style.width = ((fcIdx+1)/FC.length*100)+'%';
+  document.getElementById('fcCard').classList.remove('flipped');
+}
+function fcFlip(){ document.getElementById('fcCard').classList.toggle('flipped'); }
+function fcMove(d){ fcIdx = (fcIdx + d + FC.length) % FC.length; fcRender(); }
+function speakText(t){
+  try{
+    var u = new SpeechSynthesisUtterance(t); u.lang='en-GB'; u.rate=0.92;
+    var vs = speechSynthesis.getVoices().filter(function(v){ return v.lang && v.lang.indexOf('en-GB')===0; });
+    if(vs.length) u.voice = vs[0];
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+document.getElementById('fcSpeakBtn').addEventListener('click', function(ev){ ev.stopPropagation(); speakText(FC[fcIdx].w); });
+fcRender();
+
+/* ============ MODEL DIALOGUE ============ */
+var modelShown = false;
+function toggleModel(){
+  modelShown = !modelShown;
+  document.getElementById('modelBox').style.display = modelShown ? 'block' : 'none';
+  document.getElementById('modelBtn').textContent = modelShown ? '🙈 Hide Model' : '👀 Show Model';
+}
+
+/* ============ PAIR PRACTICE ============ */
+var PP = [
+ {sit:"💬 Card 1 — Timetable talk", a:"A: When do you have maths?", b:"B: I have maths on Tuesday.", a2:"A: What time is it?", b2:"B: It is at 9 o'clock."},
+ {sit:"💬 Card 2 — After school", a:"A: What do you do after school?", b:"B: I play badminton with my friends.", a2:"A: Where do you play?", b2:"B: In the school yard."},
+ {sit:"💬 Card 3 — Frequency", a:"A: How often do you go to the library?", b:"B: I usually go to the library on Friday.", a2:"A: How often do you watch TV?", b2:"B: I sometimes watch TV in the evening."},
+ {sit:"💬 Card 4 — School rooms", a:"A: Where do you have lunch?", b:"B: I have lunch at the canteen.", a2:"A: Where do you sing songs?", b2:"B: In the music room."}
+];
+var ppGrid = document.getElementById('ppGrid');
+PP.forEach(function(p){
+  var card = document.createElement('div'); card.className='ppCard';
+  var lines = '<p><b>'+p.a+'</b></p><p>'+p.b+'</p>';
+  if(p.a2) lines += '<p><b>'+p.a2+'</b></p>';
+  if(p.b2) lines += '<p>'+p.b2+'</p>';
+  card.innerHTML = '<div class="ppHead"><div class="sit">'+p.sit+'</div><div class="tap">Tap to see the dialogue 👆</div></div><div class="ppBody">'+lines+'</div>';
+  card.addEventListener('click', function(){ card.classList.toggle('open'); setTimeout(updScrollBtn, 60); });
+  ppGrid.appendChild(card);
+});
+
+/* ============ LUCKY ICONS GAME ============ */
+var PLAYERS = ["Khả Ái", "Thế Anh", "Quang Quốc", "Khải Kiệt"];
+var ICONS = [
+ {e:"🍎", w:"apple"}, {e:"📚", w:"book"}, {e:"✏️", w:"pencil"}, {e:"🎒", w:"school bag"},
+ {e:"🐶", w:"dog"}, {e:"🐱", w:"cat"}, {e:"🌸", w:"flower"}, {e:"⭐", w:"star"},
+ {e:"❤️", w:"heart"}, {e:"🍌", w:"banana"}, {e:"🚗", w:"car"}, {e:"⚽", w:"ball"},
+ {e:"🎵", w:"music"}, {e:"🖊️", w:"pen"}, {e:"📏", w:"ruler"}, {e:"🪑", w:"chair"},
+ {e:"🍊", w:"orange"}, {e:"🐠", w:"fish"}, {e:"🌙", w:"moon"}, {e:"☀️", w:"sun"}
+];
+var LQ = [
+ {q:"I have English ___ Monday.", o:["at","on","in","by"], a:1},
+ {q:"School starts ___ 7 o'clock.", o:["at","on","in","to"], a:0},
+ {q:"Which room has many books?", o:["canteen","gym","library","art room"], a:2},
+ {q:"I ___ do my homework in the evening. (100%)", o:["never","sometimes","usually","always"], a:3},
+ {q:"He ___ football after school.", o:["plays","play","playing","to play"], a:0},
+ {q:"Where do you buy food at school?", o:["library","music room","canteen","gym"], a:2},
+ {q:"What time ___ school start?", o:["do","does","is","are"], a:1},
+ {q:"We play sports in the ___.", o:["library","canteen","classroom","gym"], a:3},
+ {q:"I get up ___ the morning.", o:["on","at","in","by"], a:2},
+ {q:"___ is a plan of your lessons and times.", o:["Timetable","Homework","Uniform","Lesson"], a:0},
+ {q:"She ___ watches TV. (0%)", o:["always","usually","sometimes","never"], a:3},
+ {q:"We have music ___ Thursday afternoon.", o:["at","on","in","to"], a:1},
+ {q:"Students wear a ___ at school.", o:["uniform","timetable","homework","lesson"], a:0},
+ {q:"At ___, we rest and play with friends.", o:["lesson","homework","break time","timetable"], a:2},
+ {q:"How ___ do you go to the library?", o:["many","often","time","old"], a:1}
+];
+var lScores, lTurn, lCells, lOpened, lLock, lPending;
+function luckShuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function luckInit(){
+  lScores=[0,0,0,0]; lTurn=0; lOpened=0; lLock=false; lPending=-1;
+  var items=[];
+  LQ.forEach(function(q,i){ items.push({kind:'q', qi:i}); });
+  items.push({kind:'lucky'},{kind:'lucky'},{kind:'unlucky'},{kind:'unlucky'},{kind:'steal'});
+  luckShuffle(items);
+  var icons = luckShuffle(ICONS.slice());
+  lCells = items.map(function(it,i){ it.icon = icons[i]; return it; });
+  luckRenderChips(); luckRenderBoard(); luckPrompt();
+}
+function luckRenderChips(){
+  var bar = document.getElementById('luckBar'); bar.innerHTML='';
+  PLAYERS.forEach(function(name,i){
+    var chip = document.createElement('span');
+    chip.className = 'pChip' + (i===lTurn ? ' on' : '');
+    chip.textContent = (i===lTurn ? '🎯 ' : '') + name + ': ' + lScores[i];
+    bar.appendChild(chip);
+  });
+}
+function luckRenderBoard(){
+  var board = document.getElementById('luckBoard'); board.innerHTML='';
+  lCells.forEach(function(c,i){
+    var b = document.createElement('button'); b.className='iconCell';
+    b.textContent = c.icon.e;
+    b.onclick = (function(idx, btn){ return function(){ luckPick(idx, btn); }; })(i, b);
+    board.appendChild(b);
+  });
+}
+function luckPrompt(){
+  document.getElementById('luckPanel').innerHTML = '<div class="luckMsg">🎯 <b>' + PLAYERS[lTurn] + '</b> — choose an icon, then say its English word!</div>';
+}
+function luckPick(i, btn){
+  if(lLock || btn.disabled) return;
+  lLock = true; lPending = i;
+  var c = lCells[i];
+  var panel = document.getElementById('luckPanel');
+  panel.innerHTML = '<div class="luckMsg">🎯 <b>' + PLAYERS[lTurn] + '</b> — say this word in English!</div>' +
+    '<div class="bigIcon">' + c.icon.e + '</div>' +
+    '<div class="quizFoot" style="justify-content:center"><button class="btn teal" id="luckOpenBtn">✔ I said it — open!</button></div>';
+  document.getElementById('luckOpenBtn').addEventListener('click', function(){ luckReveal(btn); });
+}
+function luckReveal(btn){
+  var i = lPending; if(i < 0) return;
+  var c = lCells[i];
+  btn.disabled = true; lOpened++;
+  if(c.kind === 'q'){ luckShowQ(c, btn); }
+  else { luckSpecial(c, btn); }
+}
+function luckWordChip(c){ return '<span class="wordChip">' + c.icon.e + ' ' + c.icon.w + ' ✔</span>'; }
+function luckShowQ(c, cellBtn){
+  var q = LQ[c.qi];
+  var panel = document.getElementById('luckPanel');
+  var html = luckWordChip(c) + '<div class="quizQ">' + q.q + '</div><div class="opts">';
+  q.o.forEach(function(opt,i){ html += '<button class="opt" data-lq="' + i + '">' + 'ABCD'[i] + '. ' + opt + '</button>'; });
+  html += '</div>';
+  panel.innerHTML = html;
+  var opts = panel.querySelectorAll('[data-lq]');
+  opts.forEach(function(b){
+    b.addEventListener('click', function(){ luckAnswer(c.qi, parseInt(b.getAttribute('data-lq'), 10), cellBtn, panel); });
+  });
+}
+function luckAnswer(qi, idx, cellBtn, panel){
+  var q = LQ[qi];
+  var opts = panel.querySelectorAll('[data-lq]');
+  opts.forEach(function(b){ b.disabled = true; });
+  opts[q.a].classList.add('right');
+  var msg;
+  if(idx === q.a){
+    lScores[lTurn] += 10;
+    cellBtn.classList.add('ok'); cellBtn.textContent = '⭐';
+    msg = '🎉 Correct! +10 points for ' + PLAYERS[lTurn] + '!';
+  } else {
+    opts[idx].classList.add('wrong');
+    cellBtn.classList.add('no'); cellBtn.textContent = '✗';
+    msg = '😮 Not quite! The correct answer is "' + q.o[q.a] + '". No points this time, ' + PLAYERS[lTurn] + '.';
+  }
+  luckRenderChips();
+  panel.insertAdjacentHTML('beforeend', '<div class="quizFoot"><span class="luckMsg">' + msg + '</span><button class="btn" onclick="luckNext()">Next ➡</button></div>');
+}
+function luckSpecial(c, btn){
+  var kind = c.kind, msg = '';
+  if(kind === 'lucky'){
+    lScores[lTurn] += 20;
+    btn.classList.add('lucky'); btn.textContent = '🍀';
+    msg = '🍀 LUCKY! ' + PLAYERS[lTurn] + ' gets +20 points — no question!';
+  } else if(kind === 'unlucky'){
+    var lost = Math.min(10, lScores[lTurn]); lScores[lTurn] -= lost;
+    btn.classList.add('unlucky'); btn.textContent = '💥';
+    msg = '💥 UNLUCKY! ' + PLAYERS[lTurn] + ' loses ' + lost + ' points!';
+  } else if(kind === 'steal'){
+    var victim = (lTurn + 1) % PLAYERS.length;
+    var amt = Math.min(10, lScores[victim]);
+    lScores[victim] -= amt; lScores[lTurn] += amt;
+    btn.classList.add('steal'); btn.textContent = '🎭';
+    msg = '🎭 STEAL! ' + PLAYERS[lTurn] + ' takes ' + amt + ' points from ' + PLAYERS[victim] + '!';
+  }
+  luckRenderChips();
+  document.getElementById('luckPanel').innerHTML = luckWordChip(c) + '<div class="luckMsg">' + msg + '</div><div class="quizFoot"><button class="btn" onclick="luckNext()">Next ➡</button></div>';
+}
+function luckNext(){
+  lLock = false; lPending = -1;
+  if(lOpened >= 20){ luckEnd(); return; }
+  lTurn = (lTurn + 1) % PLAYERS.length;
+  luckRenderChips(); luckPrompt();
+}
+function luckEnd(){
+  var order = PLAYERS.map(function(n,i){ return {n:n, s:lScores[i]}; }).sort(function(a,b){ return b.s - a.s; });
+  var html = '<div class="luckMsg">🏆 Game over! The winner is <b>' + order[0].n + '</b> with ' + order[0].s + ' points!</div>';
+  html += '<div class="body-text" style="margin-top:8px">' + order.map(function(p,i){ return (i+1) + '. ' + p.n + ' — ' + p.s; }).join(' &nbsp;·&nbsp; ') + '</div>';
+  html += '<div class="quizFoot"><button class="btn teal" onclick="luckInit()">🔀 Play again (shuffle)</button></div>';
+  document.getElementById('luckPanel').innerHTML = html;
+  luckRenderChips();
+}
+luckInit();
+
+/* ============ WRAP-UP ============ */
+function tickCan(el){
+  el.classList.toggle('done');
+  el.querySelector('.box').textContent = el.classList.contains('done') ? '✓' : '';
+}
+
+/* ============ HOMEWORK QUIZ ENGINE ============ */
+var QUIZZES = {
+ vg:{ idx:0, score:0, sel:-1, done:false, data:[
+  {q:"I have maths ___ Monday morning.", o:["on","at","in","by"], a:0, e:"Dùng 'on' trước thứ trong tuần: on Monday."},
+  {q:"School starts at 7 ___.", o:["clock","o'clock","hours","time"], a:1, e:"Nói giờ đúng dùng 'o'clock': 7 o'clock."},
+  {q:"He ___ to school by bike every day.", o:["go","going","goes","gone"], a:2, e:"Chủ ngữ 'He' + hiện tại đơn → động từ thêm -s/-es: goes."},
+  {q:"We eat lunch at the ___.", o:["library","gym","music room","canteen"], a:3, e:"Ăn trưa ở căng tin — canteen."},
+  {q:"She ___ her homework in the evening.", o:["do","doing","does do","does"], a:3, e:"'She' + hiện tại đơn → does her homework."},
+  {q:"I ___ play games after school. (50%)", o:["always","never","sometimes","every day"], a:2, e:"50% = sometimes (thỉnh thoảng)."},
+  {q:"What time ___ the lesson start?", o:["do","does","is","are"], a:1, e:"'The lesson' là số ít nên dùng does."},
+  {q:"___ do you have PE?", o:["When","What colour","How many","Whose"], a:0, e:"Hỏi ngày/giờ học dùng When (khi nào)."},
+  {q:"They play football in the ___ after school.", o:["school yard","library","canteen","art room"], a:0, e:"Chơi bóng ngoài trời ở sân trường — school yard."},
+  {q:"I have English ___ 8.15.", o:["on","at","in","by"], a:1, e:"Dùng 'at' trước giờ: at 8.15."},
+  {q:"My mother is a teacher. She ___ at a primary school.", o:["work","working","works","worked"], a:2, e:"'She' + hiện tại đơn → works."},
+  {q:"We sing and play the piano in the ___.", o:["gym","library","canteen","music room"], a:3, e:"Hát và chơi piano ở phòng âm nhạc — music room."},
+  {q:"Tom ___ TV every evening.", o:["watch","watching","is watch","watches"], a:3, e:"'Tom' là số ít + hiện tại đơn → watches."},
+  {q:"Her lessons finish ___ the afternoon.", o:["on","at","in","by"], a:2, e:"Dùng 'in' với buổi trong ngày: in the afternoon."},
+  {q:"___ often do you read books?", o:["What","How","When","Where"], a:1, e:"Hỏi tần suất dùng How often (bao lâu một lần)."},
+  {q:"Students must wear a ___ at school.", o:["uniform","timetable","homework","lesson"], a:0, e:"Học sinh mặc đồng phục — uniform."},
+  {q:"He ___ reads books. (0%)", o:["always","never","usually","sometimes"], a:1, e:"0% = never (không bao giờ)."},
+  {q:"We learn IT in the ___.", o:["computer room","canteen","gym","school yard"], a:0, e:"Học Tin học ở phòng máy tính — computer room."},
+  {q:"Anna ___ her bike to school every day.", o:["ride","riding","is ride","rides"], a:3, e:"'Anna' là số ít + hiện tại đơn → rides."},
+  {q:"Do you have art ___ Friday?", o:["at","in","on","by"], a:2, e:"Dùng 'on' trước thứ: on Friday."}
+ ]},
+ rd:{ idx:0, score:0, sel:-1, done:false, data:[
+  {q:"What time does Mai get up?", o:["At 6 o'clock","At 7 o'clock","At 6.30","At 10 o'clock"], a:0, e:"Đoạn 1: 'She gets up at 6 o'clock' — Mai dậy lúc 6 giờ."},
+  {q:"How does Mai go to school?", o:["By bus","By bike","On foot","By car"], a:1, e:"'Mai always goes to school by bike' — Mai đi học bằng xe đạp."},
+  {q:"What is Mai's favourite subject?", o:["Maths","Music","English","Art"], a:2, e:"'Her favourite subject is English' — môn yêu thích của Mai là tiếng Anh."},
+  {q:"What does Mai do at break time?", o:["She reads books","She watches TV","She does homework","She plays badminton"], a:3, e:"Giờ ra chơi Mai 'plays badminton with her friends' — chơi cầu lông."},
+  {q:"When does Mai go to the library?", o:["On Monday and Wednesday","On Tuesday and Thursday","Every day","On Friday"], a:1, e:"'Mai goes to the library on Tuesday and Thursday' — thứ Ba và thứ Năm."}
+ ]},
+ li:{ idx:0, score:0, sel:-1, done:false, data:[
+  {q:"When does Tuan play football?", o:["On Tuesday and Thursday","On Monday and Wednesday","On Friday","Every day"], a:1, e:"Tuan nói: 'I play football ... on Monday and Wednesday'."},
+  {q:"What does Linh do at the music club?", o:["She dances","She draws pictures","She sings and plays the piano","She reads books"], a:2, e:"Linh nói: 'I sing and play the piano there'."},
+  {q:"When is the English club?", o:["On Thursday afternoon","On Tuesday","On Friday","On Monday"], a:0, e:"'The English club is on Thursday afternoon' — chiều thứ Năm."},
+  {q:"Does Tuan go to the English club?", o:["Yes, always","Yes, sometimes","No, he does homework at home","No, he plays football"], a:2, e:"Tuan nói: 'I never go to the English club. I do my homework at home'."},
+  {q:"What does Tuan do on Friday?", o:["He plays football","He reads books in the library","He sings songs","He watches TV"], a:1, e:"'On Friday, I read books in the library' — Tuan đọc sách ở thư viện."}
+ ]}
+};
+function quizRender(key){
+  var Q = QUIZZES[key];
+  var d = Q.data[Q.idx];
+  Q.sel = -1; Q.done = false;
+  document.getElementById(key+'Q').textContent = (Q.idx+1) + ". " + d.q;
+  var box = document.getElementById(key+'Opts'); box.innerHTML='';
+  d.o.forEach(function(opt,i){
+    var b=document.createElement('button'); b.className='opt'; b.textContent = "ABCD"[i] + ". " + opt;
+    b.onclick = (function(idx,btn){ return function(){
+      if(Q.done) return;
+      Q.sel = idx;
+      var ch = box.children; for(var k=0;k<ch.length;k++) ch[k].classList.remove('sel');
+      btn.classList.add('sel');
+    }; })(i,b);
+    box.appendChild(b);
+  });
+  var exp = document.getElementById(key+'Exp'); exp.className='explain'; exp.textContent='';
+  document.getElementById(key+'Check').disabled = false;
+  document.getElementById(key+'Next').disabled = true;
+  document.getElementById(key+'Next').textContent = (Q.idx === Q.data.length-1) ? "Finish ✔" : "Next ➡";
+  quizProg(key);
+}
+function quizProg(key){
+  var Q = QUIZZES[key];
+  document.getElementById(key+'Prog').textContent = "Question " + (Q.idx+1) + " / " + Q.data.length;
+  document.getElementById(key+'Score').textContent = "Score: " + Q.score + " / " + Q.data.length;
+}
+function quizCheck(key){
+  var Q = QUIZZES[key];
+  if(Q.done) return;
+  if(Q.sel < 0){ alert("Choose an answer first!"); return; }
+  Q.done = true;
+  var d = Q.data[Q.idx];
+  var ch = document.getElementById(key+'Opts').children;
+  ch[d.a].classList.add('right');
+  if(Q.sel === d.a){ Q.score++; }
+  else { ch[Q.sel].classList.add('wrong'); }
+  var exp = document.getElementById(key+'Exp');
+  exp.textContent = (Q.sel === d.a ? "🎉 Correct! " : "❌ Not quite. ") + d.e;
+  exp.classList.add('show');
+  document.getElementById(key+'Check').disabled = true;
+  document.getElementById(key+'Next').disabled = false;
+  quizProg(key);
+}
+function quizNext(key){
+  var Q = QUIZZES[key];
+  if(Q.idx < Q.data.length-1){ Q.idx++; quizRender(key); }
+  else {
+    document.getElementById(key+'Prog').textContent = "✔ Finished!";
+    document.getElementById(key+'Next').disabled = true;
+  }
+}
+quizRender('vg'); quizRender('rd');
+
+/* ===== HW LISTENING: all questions at once, options in one row ===== */
+var liSel = [-1,-1,-1,-1,-1], liDone = false;
+function liRenderAll(){
+  var Q = QUIZZES.li, box = document.getElementById('liAll'); box.innerHTML = '';
+  Q.data.forEach(function(d, qi){
+    var item = document.createElement('div'); item.className = 'liItem';
+    var html = '<div class="quizQ">' + (qi+1) + '. ' + d.q + '</div><div class="optsRow">';
+    d.o.forEach(function(opt, oi){ html += '<button class="opt" data-li="' + qi + ':' + oi + '">' + 'ABCD'[oi] + '. ' + opt + '</button>'; });
+    html += '</div><div class="explain" id="liExp' + qi + '"></div>';
+    item.innerHTML = html;
+    box.appendChild(item);
+  });
+  box.querySelectorAll('[data-li]').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(liDone) return;
+      var parts = b.getAttribute('data-li').split(':');
+      var qi = parseInt(parts[0], 10), oi = parseInt(parts[1], 10);
+      liSel[qi] = oi;
+      box.querySelectorAll('[data-li]').forEach(function(x){
+        if(parseInt(x.getAttribute('data-li').split(':')[0], 10) === qi) x.classList.remove('sel');
+      });
+      b.classList.add('sel');
+    });
+  });
+}
+function liCheckAll(){
+  if(liDone) return;
+  if(liSel.indexOf(-1) >= 0){ alert('Answer all 5 questions first!'); return; }
+  liDone = true;
+  var Q = QUIZZES.li, score = 0;
+  Q.data.forEach(function(d, qi){
+    var row = document.querySelectorAll('[data-li]');
+    row.forEach(function(x){
+      var parts = x.getAttribute('data-li').split(':');
+      if(parseInt(parts[0], 10) !== qi) return;
+      var oi = parseInt(parts[1], 10);
+      x.disabled = true;
+      if(oi === d.a) x.classList.add('right');
+      else if(oi === liSel[qi]) x.classList.add('wrong');
+    });
+    var exp = document.getElementById('liExp' + qi);
+    if(liSel[qi] === d.a){ score++; exp.textContent = '🎉 Correct! ' + d.e; }
+    else { exp.textContent = '❌ Not quite. ' + d.e; }
+    exp.classList.add('show');
+  });
+  Q.score = score;
+  document.getElementById('liScoreAll').textContent = 'Score: ' + score + ' / ' + Q.data.length;
+  document.getElementById('liCheckAll').disabled = true;
+}
+liRenderAll();
+
+/* ============ SHADOWING (SR) ============ */
+var SH_WORDS = ["timetable","homework","library","canteen","gym","uniform","lesson","break time","music room","computer room"];
+var SH_SENTS = [
+ {t:"I have English on Monday.", audio:"audio/shadow-s1.mp3"},
+ {t:"School starts at seven o'clock.", audio:"audio/shadow-s2.mp3"},
+ {t:"I always do my homework in the evening.", audio:"audio/shadow-s3.mp3"},
+ {t:"We play football in the school yard.", audio:"audio/shadow-s4.mp3"},
+ {t:"I sometimes go to the library after school.", audio:"audio/shadow-s5.mp3"}
+];
+var shadowGot = {};
+var shadowTotal = 0;
+function normText(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim(); }
+function wordScore(target, said){
+  var tw = normText(target).split(' '), sw = normText(said).split(' ');
+  var hit = 0;
+  tw.forEach(function(w){ if(sw.indexOf(w) >= 0) hit++; });
+  return Math.round(hit / tw.length * 100);
+}
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SR){ document.getElementById('srNote').textContent = "⚠️ Trình duyệt này chưa hỗ trợ chấm giọng nói — hãy mở bài bằng Google Chrome nhé."; }
+function startSR(key, target, resultEl, itemEl){
+  if(!SR){ resultEl.textContent = "⚠️ Please open this lesson in Google Chrome to use the microphone."; return; }
+  var rec = new SR(); rec.lang='en-GB'; rec.interimResults=false; rec.maxAlternatives=1;
+  resultEl.textContent = "🎧 Listening… say it now!";
+  rec.onresult = function(ev){
+    var said = ev.results[0][0].transcript;
+    var sc = wordScore(target, said);
+    if(sc >= 80){
+      resultEl.textContent = "🎉 " + sc + "% — You said: “" + said + "” ✔ Point!";
+      resultEl.className = "srResult pass";
+      if(!shadowGot[key]){ shadowGot[key]=true; shadowTotal++; itemEl.classList.add('got'); document.getElementById('shadowScore').textContent = shadowTotal; }
+    } else {
+      resultEl.textContent = "You said: “" + said + "” — " + sc + "%. Listen and try again!";
+      resultEl.className = "srResult";
+    }
+  };
+  rec.onerror = function(){ resultEl.textContent = "⚠️ The microphone didn't hear you. Try again!"; };
+  try{ rec.start(); }catch(e){}
+}
+function buildShadow(){
+  var wg = document.getElementById('shadowWords');
+  SH_WORDS.forEach(function(w,i){
+    var key = 'w'+i;
+    var item = document.createElement('div'); item.className='shadowItem';
+    item.innerHTML = '<div class="w">'+(i+1)+'. '+w+'</div><div class="row">'+
+      '<button class="listenBtn">🔊 Listen</button>'+
+      '<button class="micBtn">🎤 Say it</button></div><div class="srResult"></div>';
+    var res = item.querySelector('.srResult');
+    item.querySelector('.listenBtn').onclick = function(){ speakText(w); };
+    item.querySelector('.micBtn').onclick = function(){ startSR(key, w, res, item); };
+    wg.appendChild(item);
+  });
+  var sg = document.getElementById('shadowSents');
+  SH_SENTS.forEach(function(s,i){
+    var key = 's'+i;
+    var item = document.createElement('div'); item.className='shadowItem';
+    item.innerHTML = '<div class="w">'+(i+1)+'. '+s.t+'</div><div class="row">'+
+      '<audio controls src="'+s.audio+'" preload="metadata" style="height:38px"></audio>'+
+      '<button class="micBtn">🎤 Say it</button></div><div class="srResult"></div>';
+    var res = item.querySelector('.srResult');
+    item.querySelector('.micBtn').onclick = function(){ startSR(key, s.t, res, item); };
+    sg.appendChild(item);
+  });
+}
+buildShadow();
+
+/* ===== SR for the 1-minute talk: live transcript + word count ===== */
+var talkRec = null, talkFinal = '', talkOn = false;
+function toggleTalkSR(){
+  var btn = document.getElementById('talkSrBtn'), out = document.getElementById('talkSrOut'), info = document.getElementById('talkSrInfo');
+  if(!SR){ out.textContent = "⚠️ Please open this lesson in Google Chrome to use speech recognition."; return; }
+  if(talkOn){ talkOn = false; try{ talkRec.stop(); }catch(e){} btn.textContent = '🎤 Speak & check my words'; return; }
+  talkRec = new SR(); talkRec.lang = 'en-GB'; talkRec.continuous = true; talkRec.interimResults = true; talkRec.maxAlternatives = 1;
+  talkFinal = '';
+  talkRec.onresult = function(ev){
+    var interim = '';
+    for(var i = ev.resultIndex; i < ev.results.length; i++){
+      if(ev.results[i].isFinal) talkFinal += ev.results[i][0].transcript + ' ';
+      else interim += ev.results[i][0].transcript;
+    }
+    var txt = (talkFinal + ' ' + interim).replace(/\s+/g, ' ').trim();
+    out.textContent = txt ? ('🗣 You said: \u201C' + txt + '\u201D') : '🎧 Listening… start speaking!';
+    var wc = txt ? txt.split(' ').length : 0;
+    info.textContent = 'Words: ' + wc + (wc >= 35 ? ' 🎉 Great — about one minute of English!' : '');
+  };
+  talkRec.onerror = function(e){
+    if(e.error === 'not-allowed'){ out.textContent = '⚠️ The microphone is blocked. Allow the microphone and try again!'; talkOn = false; btn.textContent = '🎤 Speak & check my words'; }
+  };
+  talkRec.onend = function(){ if(talkOn){ try{ talkRec.start(); }catch(e){} } };
+  try{ talkRec.start(); talkOn = true; btn.textContent = '⏹ Stop checking'; out.textContent = '🎧 Listening… start speaking!'; }catch(e){}
+}
+
+/* ============ 1-MINUTE RECORDING ============ */
+var mediaRec = null, recChunks = [], recTimer = null, recSecs = 0, isRec = false;
+function toggleRec(){
+  if(isRec){ stopRec(); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){
+    alert("Recording is not supported in this browser. Please use Google Chrome.");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    recChunks = [];
+    mediaRec = new MediaRecorder(stream);
+    mediaRec.ondataavailable = function(e){ if(e.data.size>0) recChunks.push(e.data); };
+    mediaRec.onstop = function(){
+      var blob = new Blob(recChunks, {type:'audio/webm'});
+      var url = URL.createObjectURL(blob);
+      var p = document.getElementById('recPlay'); p.src = url; p.style.display='block';
+      stream.getTracks().forEach(function(t){ t.stop(); });
+    };
+    mediaRec.start(); isRec = true; recSecs = 0;
+    document.getElementById('recBtn').textContent = "⏹ Stop";
+    document.getElementById('recTime').textContent = "0:00";
+    recTimer = setInterval(function(){
+      recSecs++;
+      var m = Math.floor(recSecs/60), s = recSecs%60;
+      document.getElementById('recTime').textContent = m + ":" + (s<10?"0":"") + s;
+      if(recSecs >= 60) stopRec();
+    }, 1000);
+  }).catch(function(){ alert("Microphone permission is needed to record."); });
+}
+function stopRec(){
+  if(mediaRec && isRec){ mediaRec.stop(); }
+  isRec = false; clearInterval(recTimer);
+  document.getElementById('recBtn').textContent = "⏺ Record again";
+}
+
+/* ============ WRITING ============ */
+var WR = [
+ {cue:"I / get up / at 6.30", accept:["i get up at 630"], model:"I get up at 6.30."},
+ {cue:"She / have / English / on Monday", accept:["she has english on monday"], model:"She has English on Monday."},
+ {cue:"We / play / football / after school", accept:["we play football after school"], model:"We play football after school."},
+ {cue:"He / always / do / his homework", accept:["he always does his homework"], model:"He always does his homework."},
+ {cue:"They / go / to the library / on Friday", accept:["they go to the library on friday"], model:"They go to the library on Friday."}
+];
+var wrScore = 0, wrDone = {};
+function buildWriting(){
+  var box = document.getElementById('wrList');
+  WR.forEach(function(w,i){
+    var item = document.createElement('div'); item.className='wrItem';
+    item.innerHTML = '<div class="cue">'+(i+1)+'. '+w.cue+'</div>'+
+      '<input type="text" placeholder="Write your sentence here…" autocomplete="off">'+
+      '<div class="quizFoot"><button class="btn teal small">✔ Check</button><span class="srResult"></span></div>'+
+      '<div class="model">Model: '+w.model+'</div>';
+    var input = item.querySelector('input');
+    var res = item.querySelector('.srResult');
+    var model = item.querySelector('.model');
+    item.querySelector('button').onclick = function(){
+      var v = normText(input.value);
+      if(!v){ res.textContent = "Write your sentence first!"; return; }
+      if(w.accept.indexOf(v) >= 0){
+        res.textContent = "🎉 Correct!"; res.className="srResult pass";
+        if(!wrDone[i]){ wrDone[i]=true; wrScore++; document.getElementById('wrScore').textContent = "Score: " + wrScore + " / 5"; }
+      } else {
+        res.textContent = "❌ Not quite — look at the model and try again!"; res.className="srResult";
+      }
+      model.classList.add('show');
+    };
+    box.appendChild(item);
+  });
+}
+buildWriting();
+
+/* ============ REPORT CARD ============ */
+function buildReport(){
+  var name = document.getElementById('stuName').value.trim();
+  document.getElementById('rpName').textContent = "Student: " + (name || "………………………");
+  document.getElementById('rpVg').textContent = QUIZZES.vg.score + " / 20";
+  document.getElementById('rpRd').textContent = QUIZZES.rd.score + " / 5";
+  document.getElementById('rpLi').textContent = QUIZZES.li.score + " / 5";
+  document.getElementById('rpSp').textContent = shadowTotal + " / 15";
+  document.getElementById('rpWr').textContent = wrScore + " / 5";
+  var total = QUIZZES.vg.score + QUIZZES.rd.score + QUIZZES.li.score + shadowTotal + wrScore;
+  document.getElementById('rpTotal').textContent = total + " / 50";
+  var msg = total >= 45 ? "🏆 Excellent! You are a star!" : (total >= 35 ? "🌟 Great job! Keep going!" : (total >= 25 ? "👍 Good try! Practise a little more!" : "💪 Don't give up — do the homework again!"));
+  document.getElementById('rpMsg').textContent = msg;
+  document.getElementById('reportCard').style.display = 'block';
+}
+
+goSlide(0);
+</script>
+</body>
+</html>
